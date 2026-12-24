@@ -4,7 +4,7 @@
 
 > 이 사이트는 잠뜰 TV 및 PIXELY의 공식 사이트가 아니며, 팬 활동을 돕기 위한 비공식 팬 메이드 사이트입니다.
 
-🔗 사이트 주소: (배포 후 주소를 적어 주세요)
+🔗 사이트 주소: (https://newnyuu.github.io/pixely-tchinso/)
 
 ## 주요 기능
 - 프로필 사진 업로드와 1:1 원형 크롭 (gif, jpg, jpeg, png, webp)
