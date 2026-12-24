@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>PIXELY 자기소개 이미지 메이커</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>PIXELY 자기소개 이미지 메이커</h1>
+    <button id="help" type="button" class="ghost">이용안내</button>
+  </header>
+  <main>
+  <section class="panel" id="panel"></section>
+  <section class="preview">
+    <canvas id="cv" aria-label="자기소개 이미지 미리보기"></canvas>
+    <div class="row bar">
+      <div class="notes">
+        <p class="disclaimer">PIXELY 자기소개 이미지 메이커는 잠뜰 TV 및 PIXELY의 공식 사이트가 아니며, 팬 활동을 돕기 위한 비공식 팬 메이드 사이트입니다.</p>
+        <p class="disclaimer">사이트 제작 뉴(@23YJNYU) | 이미지 에셋 도움 각눈새(@jjackzzack) | Thanks to 익명의 네온 디스트릭트 시민</p>
+      </div>
+      <div class="row">
+        <span class="row" id="copies"></span>
+        <button id="save" type="button">JPG로 저장</button>
+      </div>
+    </div>
+    <p id="msg" class="hint"></p>
+  </section>
+</main>
+<dialog id="helpDlg">
+  <h2 id="helpTitle"></h2>
+  <ul id="helpList"></ul>
+  <button id="helpClose" type="button">닫기</button>
+</dialog>
+<div id="toast" role="status"></div>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+{
+  "canvas": {
+    "width": 1600, "height": 900, "background": "assets/bg.png",
+    "export": { "type": "jpeg", "quality": 0.92, "fill": "#ffffff" }
+  },
+  "fonts": {
+    "base":  { "family": "SchoolSafeBoardMarker", "file": "fonts/Hakgyoansim_BoardmarkerOTFR.otf" },
+    "input": { "family": "Cafe24SurroundAir",     "file": "fonts/Cafe24SsurroundAir-v1.1.otf" }
+  },
+  "theme": { "chipSelected": "#D7DDA0", "chipUnselected": "#999999" },
+  "textFit": { "baseSize": 20, "shrinkRange": [16, 12] },
+  "byteRule": "hangul2_ascii1",
+  "notice": {
+    "type": "toast",
+    "texts": [
+      "🦈 너무 길어.",
+      "🐶 너무 긴 것 같아요.",
+      "⭐ 너무 길잖아.",
+      "🦖 이거 너무 길어~!",
+      "🐳 너무 길어요.",
+      "🐰 너무 기네요."
+    ],
+    "durationMs": 2000
+  },
+  "frames": {
+    "draw": true,
+    "style": { "stroke": "#555555", "lineWidth": 2, "radius": 14, "titleFont": "base", "titleSize": 20, "titleColor": "#555555", "titleOffsetY": 24 },
+    "list": [
+      { "title": "기본 소개",   "x": 40,  "y": 150, "w": 720, "h": 204 },
+      { "title": "트윗 성향",   "x": 40,  "y": 366, "w": 720, "h": 150 },
+      { "title": "타장르 언급", "x": 40,  "y": 528, "w": 350, "h": 118 },
+      { "title": "NG요소",      "x": 410, "y": 528, "w": 350, "h": 118 },
+      { "title": "Memo",        "x": 40,  "y": 658, "w": 720, "h": 206 },
+      { "title": "최애 멤버",   "x": 840,  "y": 150, "w": 720, "h": 152 },
+      { "title": "최애 영상",   "x": 840,  "y": 314, "w": 430, "h": 322 },
+      { "title": "좋아하는 상황극", "x": 1282, "y": 314, "w": 278, "h": 322 },
+      { "title": "관심 케미",   "x": 840,  "y": 648, "w": 720, "h": 104 }
+    ]
+  },
+  "left": {
+    "topMargin": 150,
+    "profile": { "x": 60, "y": 194, "size": 150, "shape": "circle", "crop": "1:1", "background": "#EEEEEE" },
+    "nickname": { "x": 230, "y": 198, "w": 510, "h": 32, "font": "base", "size": 24, "maxBytes": 40, "noEmoji": true, "showRemainingBytes": true },
+    "account":  { "x": 230, "y": 236, "w": 510, "h": 28, "font": "input", "size": 20, "maxBytes": 15, "prefix": "@", "showRemainingBytes": false },
+    "introRow": { "x": 230, "y": 290, "gap": 24, "chipHeight": 36 },
+    "age":     { "label": "연령대", "options": ["청소년", "성인", "미공개"], "required": true },
+    "breakup": { "label": "이별은", "options": ["언팔로우", "블락", "블언블"], "required": true },
+    "tweetStyle": {
+      "required": true,
+      "options": ["소비", "썰", "글", "그림", "RT", "마음", "일상", "라이브타래", "이 외에도"],
+      "textOnlyFor": "이 외에도",
+      "chips": { "x": 56, "y": 416, "w": 688, "h": 80, "chipHeight": 36, "gap": 8 },
+      "etc": { "font": "input", "maxBytes": 75, "offsetY": 2 }
+    },
+    "otherGenre": {
+      "label": "타장르 언급",
+      "required": true, "options": ["NO", "YES"],
+      "choice": { "rightX": 374, "y": 536 },
+      "text": { "x": 56, "y": 576, "w": 318, "h": 56, "font": "input", "maxBytes": 50, "enabledWhen": "YES" }
+    },
+    "ng": {
+      "label": "NG요소",
+      "required": true, "options": ["NO", "YES"],
+      "choice": { "rightX": 744, "y": 536 },
+      "text": { "x": 426, "y": 576, "w": 318, "h": 56, "font": "input", "maxBytes": 50, "enabledWhen": "YES" }
+    },
+    "memo": {
+      "x": 56, "y": 700, "w": 688, "h": 152, "font": "input", "lineHeight": 1.3,
+      "maxChars": 250, "maxNewlines": 6, "countNewline": true, "fitByRender": true
+    }
+  },
+  "right": {
+    "members": {
+      "required": true, "max": 2,
+      "x": 856, "y": 198, "iconSize": 88, "gap": 12,
+      "items": [
+        { "label": "올멤", "off": "assets/1_allmembers.png", "on": "assets/1_allmembers_select.png" },
+        { "label": "라더", "off": "assets/2_RATH4R.png",     "on": "assets/2_RATH4R_select.png" },
+        { "label": "덕개", "off": "assets/3_DUCKGAE.png",    "on": "assets/3_DUCKGAE_select.png" },
+        { "label": "각별", "off": "assets/4_Heptagram.png",  "on": "assets/4_Heptagram_select.png" },
+        { "label": "공룡", "off": "assets/5_ehdgh141.png",   "on": "assets/5_ehdgh141_select.png" },
+        { "label": "잠뜰", "off": "assets/6_Sleepground.png","on": "assets/6_Sleepground_select.png" },
+        { "label": "수현", "off": "assets/7_SUHYEN.png",     "on": "assets/7_SUHYEN_select.png" }
+      ]
+    },
+    "video": {
+      "required": true,
+      "thumb": { "x": 856, "y": 356, "w": 398 },
+      "title": { "x": 856, "y": 588, "w": 398, "size": 14, "maxLines": 2, "font": "input" }
+    },
+    "chemi": {
+      "required": true,
+      "chip": {
+        "x": 856, "y": 692, "width": 120, "height": 40, "gap": 14, "angle": -45,
+        "fontSize": 24, "solidRatio": 0.35, "textOffsetY": 0,
+        "textOutline": { "width": 2, "whenBlackText": "#FFFFFF", "whenWhiteText": "#222222" }
+      },
+      "text": { "right": 1544, "font": "input", "maxBytes": 40, "offsetY": 3 },
+      "items": [
+        { "name": "공각",   "pair": "각+공", "colors": ["#8ba750", "#fcdb00"] },
+        { "name": "괴짜",   "pair": "라+각", "colors": ["#e8472a", "#fcdb00"] },
+        { "name": "라떡",   "pair": "라+덕", "colors": ["#e8472a", "#ffb400"] },
+        { "name": "맏막",   "pair": "덕+각", "colors": ["#fcdb00", "#ffb400"] },
+        { "name": "무해",   "pair": "덕+수", "colors": ["#ffb400", "#934f9a"] },
+        { "name": "바다",   "pair": "라+잠", "colors": ["#e8472a", "#33bcf0"] },
+        { "name": "부산",   "pair": "덕+공", "colors": ["#ffb400", "#8ba750"] },
+        { "name": "오로라", "pair": "공+수", "colors": ["#8ba750", "#934f9a"] },
+        { "name": "원혐",   "pair": "각+수", "colors": ["#fcdb00", "#934f9a"] },
+        { "name": "이과",   "pair": "각+잠", "colors": ["#fcdb00", "#33bcf0"] },
+        { "name": "이빨",   "pair": "라+공", "colors": ["#e8472a", "#8ba750"] },
+        { "name": "잠컴",   "pair": "잠+수", "colors": ["#33bcf0", "#934f9a"] },
+        { "name": "저노",   "pair": "덕+잠", "colors": ["#ffb400", "#33bcf0"] },
+        { "name": "주작",   "pair": "공+잠", "colors": ["#8ba750", "#33bcf0"] },
+        { "name": "황혼",   "pair": "라+수", "colors": ["#e8472a", "#934f9a"] }
+      ]
+    },
+    "drama": {
+      "required": true, "max": 5,
+      "icon": "assets/heart.svg",
+      "iconColor": "#D7DDA0",
+      "rows": { "x": 1298, "y": 362, "w": 246, "rowHeight": 52, "iconSize": 32, "gap": 12 },
+      "items": [
+        "3 Days", "가면수집가", "겨울 신화", "데드 파더스", "도망자들", "뜨리미널", "뜰과 함께", "뜰빛탐정",
+        "미궁", "미스터리 수사반", "밤을 보는 눈", "별의별난 연구소", "별의 아이", "블라인드", "수상한 이웃집",
+        "쉘터", "스틸 하트", "시메르", "심판자", "써니 사이드 타운", "아가씨와 도련님", "아뜰란티스", "언더웹",
+        "워터플래그", "은하수 잡화점", "이방인", "이세계 삼남매", "이웃집 좀비", "작전명 블랙", "좀비들이 사는 도시",
+        "초능력 세계여행", "초능력 연구소", "타임 스테이션", "학교 7대 불가사의", "헤드라이너", "혁명", "혼"
+      ]
+    },
+    "notice": {
+      "x": 1560, "y": 822, "w": 720, "lineHeight": 24, "size": 14, "font": "input", "color": "#555555",
+      "lines": [
+        "PIXELY 자기소개 이미지 메이커 | 사이트 주소",
+        "이미지 메이커는 잠뜰 TV 및 PIXELY의 공식 사이트가 아니며, 팬 활동을 돕기 위한 비공식 팬 메이드 사이트입니다."
+      ]
+    }
+  }
+}
