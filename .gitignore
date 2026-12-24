@@ -1,0 +1,23 @@
+# 운영체제 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 편집기 설정
+.vscode/
+.idea/
+
+# 작업 원본 (올리지 않는 파일)
+*.psd
+*.ai
+*.clip
+*.zip
+*.rar
+
+# 임시 파일
+*.log
+*.tmp
+node_modules/
+
+# 나만 쓰는 테스트 파일은 이 폴더에 넣어 두면 올라가지 않아요
+_private/
