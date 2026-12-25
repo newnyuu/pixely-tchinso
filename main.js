@@ -208,6 +208,7 @@
     }
   };
 
+  let drawPv = () => {}; // 프로필 미리보기 그리기 (아래 폼 구성에서 채워져요)
   function draw() {
     const A = L.left, R = L.right;
     ctx.fillStyle = L.canvas.export.fill || '#fff'; ctx.fillRect(0, 0, W, H);
@@ -323,7 +324,7 @@
       ctx.fillText(t, N.x, N.y + i * N.lineHeight);
     });
     ctx.textAlign = 'left';
-  }
+  drawPv();}
 
   /* ---------- 입력칸 만들기 ---------- */
   function bindLimited(input, o) {
@@ -424,9 +425,23 @@
 
   const file = el('input', { type: 'file', accept: IMG_ACCEPT });
   file.addEventListener('change', () => pickImage(file, (img) => { S.photo = img; draw(); }));
-  panel.append(field('프로필 사진 (1:1 원형)', file,
-    el('p', { class: 'hint' }, '※ 지원하는 확장자는 gif, jpg, jpeg, png, webp 입니다.'),
-    range('확대', 1, 3, 0.05, 1, 'zoom'), range('좌우', -100, 100, 1, 0, 'offX'), range('상하', -100, 100, 1, 0, 'offY')));
+  const pv = el('canvas', { class: 'pv', width: '300', height: '300', 'aria-label': '프로필 사진 미리보기' });
+  const pvCtx = pv.getContext('2d');
+  drawPv = () => {
+    const n = pv.width;
+    pvCtx.fillStyle = L.left.profile.background; pvCtx.fillRect(0, 0, n, n);
+    if (S.photo) {
+      const im = S.photo, s = Math.max(n / im.width, n / im.height) * S.zoom;
+      const dw = im.width * s, dh = im.height * s;
+      pvCtx.drawImage(im, (n - dw) / 2 + (S.offX / 100) * (dw - n) / 2,
+                          (n - dh) / 2 + (S.offY / 100) * (dh - n) / 2, dw, dh);
+    }
+  };
+  panel.append(field('프로필 사진 (1:1 원형)', el('div', { class: 'split' },
+    el('div', {}, file,
+      el('p', { class: 'hint' }, 'gif, jpg, jpeg, png, webp 선택 가능'),
+      range('확대', 1, 3, 0.05, 1, 'zoom'), range('좌우', -100, 100, 1, 0, 'offX'), range('상하', -100, 100, 1, 0, 'offY')),
+    el('div', {}, pv))));
 
   const nickCount = el('span', { class: 'hint' });
   panel.append(field('닉네임', el('div', { class: 'row' },
@@ -486,7 +501,7 @@
 
   const linkInput = el('input', { type: 'text', placeholder: 'https://www.youtube.com/watch?v=...' });
   const vStatus = el('p', { class: 'hint' });
-  const vTitle = el('input', { type: 'text', placeholder: '영상 제목 (자동으로 입력돼요. 직접 고쳐도 돼요)', maxlength: '100' });
+  const vTitle = el('input', { type: 'text', placeholder: '영상 제목 (자동으로 입력됩니다.)', maxlength: '100' });
   vTitle.addEventListener('input', () => { S.videoTitle = vTitle.value; draw(); });
   const thumbFile = el('input', { type: 'file', accept: IMG_ACCEPT });
   thumbFile.addEventListener('change', () => pickImage(thumbFile, (img) => {
@@ -522,7 +537,7 @@
   sel.addEventListener('change', () => { S.chemi = sel.value; draw(); });
   const chemiCount = el('span', { class: 'hint' });
   const chemiText = limitedInput(RT.chemi.text.maxBytes, (v) => (S.chemiText = v),
-    { counter: chemiCount, placeholder: '이 밖에 더 좋아하는 케미가 있으신가요?' });
+    { counter: chemiCount, placeholder: '더 좋아하는 케미가 있나요?' });
   panel.append(field('가장 관심있는 케미는', sel,
     el('p', { class: 'hint' }, '※ 정렬 순서는 케미 명칭 기준으로 가나다순입니다.'),
     el('div', { class: 'row' }, chemiText, chemiCount)));
@@ -533,13 +548,23 @@
     })));
 
   /* ---------- 복사 버튼, 이용안내 ---------- */
+  // 해시태그 복사 안내만 토스트 대신 이용안내 같은 팝업으로 보여줘요
+  const msgDlg = $('#msgDlg');
+  const popup = (msg) => {
+    if (!msgDlg) { toast(msg, 2800); return; }
+    $('#msgDlgText').textContent = msg; msgDlg.showModal();
+  };
+  if (msgDlg) {
+    $('#msgDlgClose').addEventListener('click', () => msgDlg.close());
+    msgDlg.addEventListener('click', (e) => { if (e.target === msgDlg) msgDlg.close(); });
+  }
   const copyText = async (t, msg) => {
     try { await navigator.clipboard.writeText(t); }
     catch {
       const ta = el('textarea', {}); ta.value = t; document.body.append(ta); ta.select();
       document.execCommand('copy'); ta.remove();
     }
-    toast(msg || '복사했어요!', 2800);
+    popup(msg || '복사했어요!');
   };
   (C.copyButtons || []).forEach((b) => {
     const btn = el('button', { type: 'button', class: 'ghost' }, b.label);
@@ -585,6 +610,14 @@
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }, 'image/jpeg', L.canvas.export.quality);
   });
-
+  // 헤더 제목이 두 줄로 넘어가지 않도록 글자 크기를 12px까지 줄여요
+  const fitHeader = () => {
+    const h = $('header h1'); if (!h) return;
+    h.style.fontSize = '';
+    let s = parseFloat(getComputedStyle(h).fontSize);
+    while (s > 12 && h.scrollWidth > h.clientWidth) { s -= 0.5; h.style.fontSize = `${s}px`; }
+  };
+  fitHeader();
+  window.addEventListener('resize', fitHeader);
   draw();
 })();

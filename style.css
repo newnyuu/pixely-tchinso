@@ -32,5 +32,22 @@ select:focus { outline: 2px solid var(--accent); }
 .opt:has(input:disabled) { opacity: .4; cursor: not-allowed; }
 .rank { margin: 0; font-size: 13px; color: var(--text); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.notes { flex: 1; min-width: 200px; }
+.notes { margin-top: 10px; }
 .disclaimer { margin: 0; font-size: 0.7em; line-height: 1.5; color: var(--sub); }
+/* 헤더: 제목은 한 줄 고정, 버튼 글자는 줄바꿈 금지 */
+header h1 { white-space: nowrap; overflow: hidden; min-width: 0; flex: 1; }
+header button { white-space: nowrap; flex: none; }
+
+/* 프로필 사진 영역을 6:4로 나누고 오른쪽에 원형 미리보기 */
+.split { display: grid; grid-template-columns: 6fr 4fr; gap: 12px; align-items: start; }
+.split > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.split input[type=range] { flex: 1; min-width: 0; }
+.pv { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; background: #EEEEEE; border: 1px solid var(--line); display: block; }
+
+/* 복사·저장 버튼: PC는 왼쪽, 모바일은 가운데 */
+.actions { margin-bottom: 10px; }
+@media (max-width: 900px) { .actions { justify-content: center; } }
+
+/* 복사 안내 팝업 */
+#msgDlg { text-align: center; }
+#msgDlg p { margin: 0 0 16px; line-height: 1.6; word-break: keep-all; }
