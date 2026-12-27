@@ -58,7 +58,7 @@
               members: new Set(), videoThumb: null, videoTitle: '',
               chemi: '', chemiText: '', drama: new Set() };
 
-  /* ---------- 안내 문구, byte 계산 ---------- */
+  /* ---------- 안내 문구 ---------- */
   let tt;
   const toast = (msg, ms) => {
     const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -72,17 +72,7 @@
     lastMsg = i;
     return L.notice.texts[i];
   };
-  const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u200D\uFE0F\u20E3]/gu;
-  const byteOf = (ch) => (ch.charCodeAt(0) > 127 ? 2 : 1);
-  const bytes = (s) => [...s].reduce((n, ch) => n + byteOf(ch), 0);
-  const clampBytes = (s, max) => {
-    let out = '', n = 0;
-    for (const ch of s) {
-      if (n + byteOf(ch) > max) return { text: out, over: true };
-      out += ch; n += byteOf(ch);
-    }
-    return { text: out, over: false };
-  };
+  const EMOJI = /[\u{1F300}-\u{1FAFF}]/gu; // 이모지 블록(U+1F300~U+1FAFF)만 막아요
 
   /* ---------- 글자 맞춤(자동 축소) ---------- */
   const fontStr = (key, size) => `${size}px "${L.fonts[key].family}", sans-serif`;
@@ -141,7 +131,7 @@
     const half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2;
     const cx = x + w / 2, cy = y + h / 2;
     const g = ctx.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half);
-    const sr = k.solidRatio ?? 0; // 양쪽 단색 구간의 비율 (0.3이면 30% / 섞임 40% / 30%)
+    const sr = k.solidRatio ?? 0; // 양쪽 단색 구간의 비율 (0.35면 35% / 섞임 30% / 35%)
     g.addColorStop(0, c1); g.addColorStop(sr, c1); g.addColorStop(1 - sr, c2); g.addColorStop(1, c2);
     ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fillStyle = g; ctx.fill();
 
@@ -151,7 +141,7 @@
 
     // 칩이 밝으면 검은 글자, 어두우면 흰 글자. 외곽선 색은 글자 색에 맞춰 고정돼요.
     const blackText = (lum(c1) + lum(c2)) / 2 >= 0.55;
-    // 글자의 실제 높이를 재서 칩의 세로 가운데에 맞춰요 (폰트마다 다른 위치 차이를 없애요)
+    // 글자의 실제 높이를 재서 칩의 세로 가운데에 맞춰요
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     const m = ctx.measureText('가나다라마바사아자차카타파하');
     const tx = x + w / 2;
@@ -185,14 +175,16 @@
       ctx.fillText(ln, r.x, r.y + oy + dy + (vcenter ? (i + 0.5) * lineH : i * lineH)));
   };
   const frames = () => {
-    const st = L.frames.style;
-    for (const f of L.frames.list) {
-      ctx.beginPath(); ctx.roundRect(f.x, f.y, f.w, f.h, st.radius);
-      ctx.strokeStyle = st.stroke; ctx.lineWidth = st.lineWidth; ctx.stroke();
-      ctx.font = fontStr(st.titleFont, st.titleSize); ctx.fillStyle = st.titleColor;
-      ctx.textBaseline = 'middle'; ctx.fillText(f.title, f.x + 16, f.y + (st.titleOffsetY || 18));
-    }
-  };
+  const st = L.frames.style;
+  for (const f of L.frames.list) {
+    ctx.beginPath(); ctx.roundRect(f.x, f.y, f.w, f.h, st.radius);
+    ctx.strokeStyle = st.stroke; ctx.lineWidth = st.lineWidth; ctx.stroke();
+    if (!f.title) continue; // 제목이 비어 있으면(기본 소개) 제목을 그리지 않아요
+    ctx.font = fontStr(st.titleFont, st.titleSize); ctx.fillStyle = st.titleColor;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f.title, f.x + 16, f.y + (f.titleOffsetY ?? st.titleOffsetY ?? 28));
+  }
+};
   // 하트 아이콘 (아이콘 파일이 없으면 동그라미로 대신 그려요)
   const heartAt = (x, y, size, color) => {
     ctx.fillStyle = color;
@@ -209,6 +201,7 @@
   };
 
   let drawPv = () => {}; // 프로필 미리보기 그리기 (아래 폼 구성에서 채워져요)
+
   function draw() {
     const A = L.left, R = L.right;
     ctx.fillStyle = L.canvas.export.fill || '#fff'; ctx.fillRect(0, 0, W, H);
@@ -256,14 +249,14 @@
       block(S.etc, { x: tx, y: ey, w: c.x + c.w - tx, h: c.chipHeight }, T.etc.font, 1.3, true, T.etc.offsetY || 0);
     }
 
+    // 타장르 언급, NG요소: 칩 선택과 상관없이 입력한 내용은 항상 표시
     if (S.genre) chip(S.genre, A.otherGenre.choice.rightX - chipW(S.genre), A.otherGenre.choice.y, true, 32);
-    if (S.genre === 'YES') block(S.genreText, A.otherGenre.text, 'input');
+    block(S.genreText, A.otherGenre.text, 'input');
     if (S.ng) chip(S.ng, A.ng.choice.rightX - chipW(S.ng), A.ng.choice.y, true, 32);
-    if (S.ng === 'YES') block(S.ngText, A.ng.text, 'input');
+    block(S.ngText, A.ng.text, 'input');
     block(S.memo, A.memo, A.memo.font, A.memo.lineHeight);
 
     /* ===== 오른쪽 ===== */
-    // 최애 멤버: 기본은 비활성 이미지, 선택하면 select 이미지로 바뀌어요
     const mb = R.members;
     mb.items.forEach((it, i) => {
       const x = mb.x + i * (mb.iconSize + mb.gap), y = mb.y, on = S.members.has(i);
@@ -271,7 +264,7 @@
       if (im) {
         const s = Math.min(mb.iconSize / im.width, mb.iconSize / im.height), w = im.width * s, h = im.height * s;
         ctx.drawImage(im, x + (mb.iconSize - w) / 2, y + (mb.iconSize - h) / 2, w, h);
-      } else { // 이미지가 아직 없을 때 임시로 그리는 모습
+      } else { // 이미지가 없을 때 임시로 그리는 모습
         ctx.beginPath(); ctx.roundRect(x, y, mb.iconSize, mb.iconSize, 16);
         ctx.fillStyle = on ? L.theme.chipSelected : '#DDDDDD'; ctx.fill();
         ctx.fillStyle = on ? INK : '#999999'; ctx.font = fontStr('base', 20);
@@ -281,7 +274,6 @@
       }
     });
 
-    // 최애 영상: 16:9 썸네일과 가운데 정렬된 작은 제목
     const V = R.video, tw = V.thumb.w, th = Math.round(tw * 9 / 16);
     ctx.save(); ctx.beginPath(); ctx.roundRect(V.thumb.x, V.thumb.y, tw, th, 10); ctx.clip();
     ctx.fillStyle = '#EEEEEE'; ctx.fillRect(V.thumb.x, V.thumb.y, tw, th);
@@ -297,7 +289,6 @@
       ctx.textAlign = 'left';
     }
 
-    // 좋아하는 상황극: 선택한 개수만큼만 하트와 함께 표시 (순위 없음, 목록 순서대로)
     const D = R.drama, rw = D.rows;
     [...S.drama].sort((a, b) => a - b).forEach((idx, i) => {
       const ry = rw.y + i * rw.rowHeight;
@@ -306,16 +297,15 @@
       oneLine(D.items[idx], { x: tx, y: ry, w: rw.x + rw.w - tx, h: rw.rowHeight }, 'input', L.textFit.baseSize);
     });
 
-    // 관심 케미: 2색 그라데이션 칩 + 한 줄 답변
     const K = R.chemi;
+    let ctx0 = K.chip.x;
     if (S.chemi) {
       const it = K.items.find((i) => i.name === S.chemi);
       const w = gradChip(it.name, K.chip, it.colors[0], it.colors[1]);
-      const tx = K.chip.x + w + K.chip.gap;
-      if (S.chemiText) oneLine(S.chemiText, { x: tx, y: K.chip.y, w: K.text.right - tx, h: K.chip.height }, K.text.font, L.textFit.baseSize, K.text.offsetY || 0);
+      ctx0 = K.chip.x + w + K.chip.gap;
     }
+    if (S.chemiText) oneLine(S.chemiText, { x: ctx0, y: K.chip.y, w: K.text.right - ctx0, h: K.chip.height }, K.text.font, L.textFit.baseSize, K.text.offsetY || 0);
 
-    // 하단 안내문 (테두리 없이 오른쪽 정렬)
     const N = R.notice;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = N.color;
     N.lines.forEach((t, i) => {
@@ -324,26 +314,44 @@
       ctx.fillText(t, N.x, N.y + i * N.lineHeight);
     });
     ctx.textAlign = 'left';
-  drawPv();}
+
+    drawPv();
+  }
 
   /* ---------- 입력칸 만들기 ---------- */
+  // 글자 수 제한은 HTML의 maxlength 속성으로 걸고, 넘기려고 하면 토스트만 띄워요.
   function bindLimited(input, o) {
-    const show = () => { if (o.counter) o.counter.textContent = `${bytes(input.value)}/${o.max}byte`; };
-    const apply = () => {
+    input.setAttribute('maxlength', String(o.max));
+    const clean = () => {
       let v = input.value;
       if (o.noEmoji) v = v.replace(EMOJI, '');
       if (o.strip) v = v.replace(o.strip, '');
-      const r = clampBytes(v, o.max);
-      if (r.over) toast(tooLong());
-      if (r.text !== input.value) input.value = r.text;
-      show(); o.onChange(r.text);
+      if (v !== input.value) input.value = v;
+      o.onChange(v);
     };
-    input.addEventListener('input', (e) => { if (e.isComposing) { show(); o.onChange(input.value); } else apply(); });
-    input.addEventListener('compositionend', apply);
-    show();
+    // 영문 입력, 붙여넣기: 입력되기 전에 넘는지 계산해요
+    input.addEventListener('beforeinput', (e) => {
+      if (e.isComposing || !e.inputType || !e.inputType.startsWith('insert')) return;
+      let add = e.data;
+      if (add == null && e.dataTransfer) add = e.dataTransfer.getData('text');
+      add = add || '';
+      const sel = input.selectionEnd - input.selectionStart;
+      if (input.value.length - sel + add.length > o.max) toast(tooLong());
+    });
+    // 한글 입력: 글자가 확정됐는데 칸에 안 들어갔으면 넘은 거예요
+    input.addEventListener('compositionend', (e) => {
+      const d = e.data;
+      if (d) {
+        const end = input.selectionStart;
+        if (input.value.slice(Math.max(0, end - d.length), end) !== d) toast(tooLong());
+      }
+      clean();
+    });
+    input.addEventListener('input', (e) => { if (e.isComposing) o.onChange(input.value); else clean(); });
   }
   const limitedInput = (max, onChange, extra = {}) => {
-    const i = el('input', { type: 'text', placeholder: extra.placeholder || `최대 ${max}byte` });
+    const i = el('input', { type: 'text' });
+    if (extra.placeholder) i.setAttribute('placeholder', extra.placeholder);
     bindLimited(i, { max, onChange: (v) => { onChange(v); draw(); }, ...extra });
     return i;
   };
@@ -443,16 +451,17 @@
       range('확대', 1, 3, 0.05, 1, 'zoom'), range('좌우', -100, 100, 1, 0, 'offX'), range('상하', -100, 100, 1, 0, 'offY')),
     el('div', {}, pv))));
 
-  const nickCount = el('span', { class: 'hint' });
-  panel.append(field('닉네임', el('div', { class: 'row' },
-    limitedInput(A.nickname.maxBytes, (v) => (S.nickname = v), { noEmoji: true, counter: nickCount }), nickCount)));
-  panel.append(field('계정명', el('div', { class: 'row' }, '@',
-    limitedInput(A.account.maxBytes, (v) => (S.account = v), { strip: /@/g }))));
+  panel.append(field('계정 정보',
+    el('div', { class: 'row' },
+      limitedInput(A.nickname.maxLength, (v) => (S.nickname = v), { noEmoji: true, placeholder: '닉네임' })),
+    el('p', { class: 'hint' }, '이모지는 입력이 불가능합니다.'),
+    el('div', { class: 'row' }, '@',
+      limitedInput(A.account.maxLength, (v) => (S.account = v), { strip: /@/g, noEmoji: true, placeholder: '계정명' }))));
 
   panel.append(field(A.age.label, radioGroup('age', A.age.options, (v) => { S.age = v; draw(); })));
   panel.append(field(A.breakup.label, radioGroup('breakup', A.breakup.options, (v) => { S.breakup = v; draw(); })));
 
-  const etcInput = limitedInput(A.tweetStyle.etc.maxBytes, (v) => (S.etc = v));
+  const etcInput = limitedInput(A.tweetStyle.etc.maxLength, (v) => (S.etc = v));
   etcInput.disabled = true;
   const tweetRow = el('div', { class: 'row' });
   A.tweetStyle.options.forEach((o) => {
@@ -466,12 +475,13 @@
   });
   panel.append(field('트윗 성향 (여러 개 선택 가능)', tweetRow, etcInput));
 
-  const genreText = limitedInput(A.otherGenre.text.maxBytes, (v) => (S.genreText = v)); genreText.disabled = true;
+  // 타장르 언급, NG요소: NO를 골라도(또는 아직 안 골라도) 텍스트를 입력할 수 있어요
+  const genreText = limitedInput(A.otherGenre.text.maxLength, (v) => (S.genreText = v));
   panel.append(field(A.otherGenre.label,
-    radioGroup('genre', A.otherGenre.options, (v) => { S.genre = v; genreText.disabled = v !== 'YES'; draw(); }), genreText));
-  const ngText = limitedInput(A.ng.text.maxBytes, (v) => (S.ngText = v)); ngText.disabled = true;
+    radioGroup('genre', A.otherGenre.options, (v) => { S.genre = v; draw(); }), genreText));
+  const ngText = limitedInput(A.ng.text.maxLength, (v) => (S.ngText = v));
   panel.append(field(A.ng.label,
-    radioGroup('ng', A.ng.options, (v) => { S.ng = v; ngText.disabled = v !== 'YES'; draw(); }), ngText));
+    radioGroup('ng', A.ng.options, (v) => { S.ng = v; draw(); }), ngText));
 
   const M = A.memo, memo = el('textarea', { rows: '6', placeholder: `최대 ${M.maxChars}자` });
   const memoCount = el('span', { class: 'hint' });
@@ -499,9 +509,9 @@
       on ? S.members.add(i) : S.members.delete(i); draw();
     })));
 
-  const linkInput = el('input', { type: 'text', placeholder: 'https://www.youtube.com/watch?v=...' });
+  const linkInput = el('input', { type: 'text', placeholder: 'https://youtube.com/...' });
   const vStatus = el('p', { class: 'hint' });
-  const vTitle = el('input', { type: 'text', placeholder: '영상 제목 (자동으로 입력됩니다.)', maxlength: '100' });
+  const vTitle = el('input', { type: 'text', placeholder: '영상 제목 (자동 입력)', maxlength: '100' });
   vTitle.addEventListener('input', () => { S.videoTitle = vTitle.value; draw(); });
   const thumbFile = el('input', { type: 'file', accept: IMG_ACCEPT });
   thumbFile.addEventListener('change', () => pickImage(thumbFile, (img) => {
@@ -535,12 +545,10 @@
   sel.append(el('option', { value: '' }, '선택해 주세요'));
   RT.chemi.items.forEach((it) => sel.append(el('option', { value: it.name }, `${it.name} (${it.pair})`)));
   sel.addEventListener('change', () => { S.chemi = sel.value; draw(); });
-  const chemiCount = el('span', { class: 'hint' });
-  const chemiText = limitedInput(RT.chemi.text.maxBytes, (v) => (S.chemiText = v),
-    { counter: chemiCount, placeholder: '더 좋아하는 케미가 있나요?' });
+  const chemiText = limitedInput(RT.chemi.text.maxLength, (v) => (S.chemiText = v),
+    { placeholder: '더 좋아하는 케미가 있나요?' });
   panel.append(field('가장 관심있는 케미는', sel,
-    el('p', { class: 'hint' }, '※ 정렬 순서는 케미 명칭 기준으로 가나다순입니다.'),
-    el('div', { class: 'row' }, chemiText, chemiCount)));
+    el('p', { class: 'hint' }, '※ 정렬 순서는 케미 명칭 기준으로 가나다순입니다.'), chemiText));
 
   panel.append(field(`좋아하는 상황극 (최대 ${RT.drama.max}개)`,
     checkGroup(RT.drama.items, RT.drama.max, (i, on) => {
@@ -548,7 +556,6 @@
     })));
 
   /* ---------- 복사 버튼, 이용안내 ---------- */
-  // 해시태그 복사 안내만 토스트 대신 이용안내 같은 팝업으로 보여줘요
   const msgDlg = $('#msgDlg');
   const popup = (msg) => {
     if (!msgDlg) { toast(msg, 2800); return; }
@@ -587,6 +594,39 @@
   }
 
   /* ---------- 저장 ---------- */
+  const doSave = () => {
+    draw();
+    cv.toBlob((b) => {
+      const d = new Date();
+      const yymmdd = String(d.getFullYear()).slice(-2)
+        + String(d.getMonth() + 1).padStart(2, '0')
+        + String(d.getDate()).padStart(2, '0');
+      const a = el('a', { href: URL.createObjectURL(b), download: `pixely_tchinso_${yymmdd}.jpg` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/jpeg', L.canvas.export.quality);
+  };
+
+  // 저장 확인 창
+  document.head.append(el('style', {}, `
+    #confirmDlg { padding: 24px; width: min(420px, calc(100vw - 48px)); box-sizing: border-box; }
+    #confirmDlg h2 { margin: 0 0 16px; }
+    #confirmDlg p { margin: 0 0 8px; line-height: 1.5; }
+    #confirmDlg p:last-of-type { margin-bottom: 0; }
+    #confirmDlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+  `));
+  const cfTitle = el('h2', {}, '정말 저장하시겠어요?');
+  const cfList = el('strong', {});
+  const cfBack = el('button', { type: 'button', class: 'ghost' }, '다시 입력');
+  const cfGo = el('button', { type: 'button' }, '그래도 저장');
+  const cfDlg = el('dialog', { id: 'confirmDlg' }, cfTitle,
+    el('p', {}, cfList, '이(가) 선택되지 않았습니다.'),
+    el('p', {}, '그래도 정말 저장하시겠습니까?'),
+    el('div', { class: 'btns' }, cfBack, cfGo));
+  document.body.append(cfDlg);
+  cfBack.addEventListener('click', () => cfDlg.close());
+  cfGo.addEventListener('click', () => { cfDlg.close(); doSave(); });
+  cfDlg.addEventListener('click', (e) => { if (e.target === cfDlg) cfDlg.close(); });
+
   $('#save').addEventListener('click', () => {
     const miss = [];
     if (!S.age) miss.push(A.age.label);
@@ -598,18 +638,12 @@
     if (RT.video.required && !S.videoThumb) miss.push('최애 영상');
     if (RT.chemi.required && !S.chemi) miss.push('관심 케미');
     if (RT.drama.required && !S.drama.size) miss.push('좋아하는 상황극');
-    $('#msg').textContent = miss.length ? `먼저 선택해 주세요: ${miss.join(', ')}` : '';
-    if (miss.length) return;
-    draw();
-    cv.toBlob((b) => {
-      const d = new Date();
-      const yymmdd = String(d.getFullYear()).slice(-2)
-        + String(d.getMonth() + 1).padStart(2, '0')
-        + String(d.getDate()).padStart(2, '0');
-      const a = el('a', { href: URL.createObjectURL(b), download: `pixely_tchinso_${yymmdd}.jpg` });
-      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }, 'image/jpeg', L.canvas.export.quality);
+    $('#msg').textContent = '';
+    if (!miss.length) { doSave(); return; }
+    cfList.textContent = miss.join(', ');
+    cfDlg.showModal();
   });
+
   // 헤더 제목이 두 줄로 넘어가지 않도록 글자 크기를 12px까지 줄여요
   const fitHeader = () => {
     const h = $('header h1'); if (!h) return;
@@ -619,5 +653,6 @@
   };
   fitHeader();
   window.addEventListener('resize', fitHeader);
+
   draw();
 })();
