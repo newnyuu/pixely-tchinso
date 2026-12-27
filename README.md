@@ -42,7 +42,7 @@ fonts/         폰트와 폰트 라이선스 파일
 | 대상 | 라이선스 / 이용 범위 |
 |---|---|
 | 소스 코드 (`index.html`, `style.css`, `main.js` 등) | MIT License (`LICENSE` 참고) |
-| `assets/`의 멤버 아이콘 이미지 | MIT 라이선스 대상이 아닙니다. 각 제작자에게 저작권이 있으며, 허락 없는 재사용·재배포가 금지되어 있습니다. |
+| `assets/`의 favicon.svg 및 멤버 아이콘 이미지 | MIT 라이선스 대상이 아닙니다. 각 제작자에게 저작권이 있으며, 허락 없는 재사용·재배포가 금지되어 있습니다. |
 | `fonts/`의 폰트 | 각 폰트의 라이선스를 따릅니다. (`fonts/` 폴더의 라이선스 파일 참고) |
 | `assets/heart.svg` | Font Awesome Free (CC BY 4.0) — https://fontawesome.com/license/free |
 | 잠뜰 TV, PIXELY 관련 명칭·캐릭터 | 각 권리자에게 있습니다. |
